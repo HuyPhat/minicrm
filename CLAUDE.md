@@ -34,6 +34,14 @@ Goal: follow a 28-day plan to release this app to real users safely. Claude Code
 - Do not run `git push`, `docker push`, or database migrations without asking.
 - Do not install new dependencies without telling me why.
 
+## Test-driven development
+- Write app code test-first: write one failing test, run it and check it fails for the expected reason, write the least code that passes, run it again.
+- One behaviour per cycle. Don't write all the tests up front.
+- Before the first test of a feature, list the seams (the public boundaries to test at) and wait for my OK.
+- Test behaviour through public interfaces, not internals. Expected values are literals taken from the spec.
+- Show me both the failing and the passing output. Refactor only while tests pass, as a separate step.
+- Docs and config (CLAUDE.md, README, requirements) need no tests.
+
 ## Project conventions
 - Frontend in `frontend/`, backend in `backend/`, infra files (Dockerfiles, compose, NGINX) in `infra/`.
 - API routes live under `/api`. Health endpoints are `/healthz` (process is up) and `/readyz` (can reach the database).
