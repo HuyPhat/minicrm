@@ -3,13 +3,21 @@ import os
 from typing import Annotated
 
 import psycopg
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, StringConstraints
 
 DEFAULT_DATABASE_URL = "postgresql://localhost:5432/minicrm"
 
 log = logging.getLogger("uvicorn.error")
 app = FastAPI(title="minicrm")
+# ponytail: Vite dev origin only; make it an env var when the frontend is deployed (Week 3)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["Content-Type"],
+)
 
 
 class ContactIn(BaseModel):
@@ -69,3 +77,16 @@ def list_contacts() -> list[Contact]:
         Contact(id=id, name=name, email=email, company=company, phone=phone)
         for id, name, email, company, phone in rows
     ]
+
+
+@app.put("/api/contacts/{contact_id}")
+def update_contact(contact_id: int, contact: ContactIn) -> Contact:
+    with connect() as conn:
+        updated = conn.execute(
+            "UPDATE contacts SET name = %s, email = %s, company = %s, phone = %s"
+            " WHERE id = %s",
+            (contact.name, contact.email, contact.company, contact.phone, contact_id),
+        )
+    if updated.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    return Contact(id=contact_id, **contact.model_dump())
