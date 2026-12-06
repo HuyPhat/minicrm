@@ -183,3 +183,38 @@ def test_patch_unknown_deal_returns_404():
     response = client.patch("/api/deals/999", json={"stage": "Won"})
     assert response.status_code == 404
     assert response.json() == {"detail": "Deal not found"}
+
+
+def test_create_deal_returns_the_stored_value_not_the_sent_one():
+    # numeric(12,2) rounds 1.005 to 1.01; the response must agree with a later GET
+    response = client.post(
+        "/api/deals", json={"contact_id": make_contact(), "title": "Pilot", "value": 1.005}
+    )
+    assert response.json()["value"] == 1.01
+    assert client.get("/api/deals").json()[0]["value"] == 1.01
+
+
+@pytest.mark.parametrize(
+    "raw_value", ["10000000000", "Infinity"], ids=["too large for numeric(12,2)", "infinity"]
+)
+def test_value_the_database_cannot_hold_is_rejected_with_422(raw_value):
+    body = f'{{"contact_id": {make_contact()}, "title": "Pilot", "value": {raw_value}}}'
+    response = client.post(
+        "/api/deals", content=body, headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 422
+    assert client.get("/api/deals").json() == []
+
+
+def test_contact_id_too_large_for_the_database_is_rejected_with_422():
+    response = client.post("/api/deals", json={"contact_id": 2**31, "title": "Pilot"})
+    assert response.status_code == 422
+    assert client.get("/api/deals").json() == []
+
+
+def test_patch_rejects_fields_other_than_stage_and_changes_nothing():
+    client.post("/api/deals", json={"contact_id": make_contact(), "title": "Pilot"})
+    response = client.patch("/api/deals/1", json={"stage": "Won", "title": "hacked"})
+    assert response.status_code == 422
+    deal = client.get("/api/deals").json()[0]
+    assert (deal["title"], deal["stage"]) == ("Pilot", "Lead")

@@ -3,9 +3,11 @@ import os
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, StringConstraints
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 DEFAULT_DATABASE_URL = "postgresql://localhost:5432/minicrm"
 
@@ -18,6 +20,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["Content-Type"],
 )
+
+
+@app.exception_handler(RequestValidationError)
+def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    # Default 422 body echoes the bad input; inf/nan in it cannot be written as JSON.
+    errors = [{k: v for k, v in e.items() if k != "input"} for e in exc.errors()]
+    return JSONResponse({"detail": errors}, status_code=422)
 
 
 class ContactIn(BaseModel):
@@ -35,10 +44,10 @@ Stage = Literal["Lead", "Negotiation", "Won"]
 
 
 class DealIn(BaseModel):
-    contact_id: int
+    contact_id: Annotated[int, Field(le=2**31 - 1)]  # the column is a 32-bit integer
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     # ponytail: float in JSON for easy frontend use; Postgres keeps exact numeric(12,2)
-    value: Annotated[float, Field(ge=0)] = 0
+    value: Annotated[float, Field(ge=0, le=9_999_999_999.99, allow_inf_nan=False)] = 0
     stage: Stage = "Lead"
 
 
@@ -47,6 +56,7 @@ class Deal(DealIn):
 
 
 class StageChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # this endpoint changes the stage only
     stage: Stage
 
 
@@ -117,12 +127,14 @@ def create_deal(deal: DealIn) -> Deal:
         with connect() as conn:
             row = conn.execute(
                 "INSERT INTO deals (contact_id, title, value, stage)"
-                " VALUES (%s, %s, %s, %s) RETURNING id",
+                " VALUES (%s, %s, %s, %s)"
+                " RETURNING id, contact_id, title, value, stage",
                 (deal.contact_id, deal.title, deal.value, deal.stage),
             ).fetchone()
     except psycopg.errors.ForeignKeyViolation:
         raise HTTPException(status_code=404, detail="Contact not found")
-    return Deal(id=row[0], **deal.model_dump())
+    id, contact_id, title, value, stage = row
+    return Deal(id=id, contact_id=contact_id, title=title, value=value, stage=stage)
 
 
 @app.get("/api/deals")
