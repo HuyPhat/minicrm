@@ -27,6 +27,7 @@ Goal: follow a 28-day plan to release this app to real users safely. Claude Code
 
 ## Working rules
 - Propose a plan and wait for my OK before editing more than 3 files.
+- When I say "plan ...", enter plan mode before planning. If you can't, stop and ask me to switch.
 - Keep changes small: one concern per change, so I can read the diff.
 - Do not add Docker, CI or deployment until the plan reaches that day.
 - Never read, print, or edit `.env` files or anything in `secrets/`. Use `.env.example` with fake values.
