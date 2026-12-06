@@ -1,11 +1,11 @@
 import logging
 import os
-from typing import Annotated
+from typing import Annotated, Literal
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 DEFAULT_DATABASE_URL = "postgresql://localhost:5432/minicrm"
 
@@ -29,6 +29,25 @@ class ContactIn(BaseModel):
 
 class Contact(ContactIn):
     id: int
+
+
+Stage = Literal["Lead", "Negotiation", "Won"]
+
+
+class DealIn(BaseModel):
+    contact_id: int
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    # ponytail: float in JSON for easy frontend use; Postgres keeps exact numeric(12,2)
+    value: Annotated[float, Field(ge=0)] = 0
+    stage: Stage = "Lead"
+
+
+class Deal(DealIn):
+    id: int
+
+
+class StageChange(BaseModel):
+    stage: Stage
 
 
 def connect() -> psycopg.Connection:
@@ -90,3 +109,43 @@ def update_contact(contact_id: int, contact: ContactIn) -> Contact:
     if updated.rowcount == 0:
         raise HTTPException(status_code=404, detail="Contact not found")
     return Contact(id=contact_id, **contact.model_dump())
+
+
+@app.post("/api/deals", status_code=201)
+def create_deal(deal: DealIn) -> Deal:
+    try:
+        with connect() as conn:
+            row = conn.execute(
+                "INSERT INTO deals (contact_id, title, value, stage)"
+                " VALUES (%s, %s, %s, %s) RETURNING id",
+                (deal.contact_id, deal.title, deal.value, deal.stage),
+            ).fetchone()
+    except psycopg.errors.ForeignKeyViolation:
+        raise HTTPException(status_code=404, detail="Contact not found")
+    return Deal(id=row[0], **deal.model_dump())
+
+
+@app.get("/api/deals")
+def list_deals() -> list[Deal]:
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT id, contact_id, title, value, stage FROM deals ORDER BY id"
+        ).fetchall()
+    return [
+        Deal(id=id, contact_id=contact_id, title=title, value=value, stage=stage)
+        for id, contact_id, title, value, stage in rows
+    ]
+
+
+@app.patch("/api/deals/{deal_id}")
+def change_deal_stage(deal_id: int, change: StageChange) -> Deal:
+    with connect() as conn:
+        row = conn.execute(
+            "UPDATE deals SET stage = %s WHERE id = %s"
+            " RETURNING id, contact_id, title, value, stage",
+            (change.stage, deal_id),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Deal not found")
+    id, contact_id, title, value, stage = row
+    return Deal(id=id, contact_id=contact_id, title=title, value=value, stage=stage)

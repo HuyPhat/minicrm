@@ -109,3 +109,77 @@ def test_frontend_origin_may_call_the_api_but_other_origins_may_not():
 
     stranger = preflight("http://evil.example")
     assert "access-control-allow-origin" not in stranger.headers
+
+
+def make_contact(name="Ada Lovelace"):
+    return client.post("/api/contacts", json={"name": name}).json()["id"]
+
+
+def test_create_deal_returns_it_with_an_id_and_starts_as_lead():
+    contact_id = make_contact()
+    response = client.post(
+        "/api/deals",
+        json={"contact_id": contact_id, "title": "Pilot project", "value": 1500.5},
+    )
+    assert response.status_code == 201
+    assert response.json() == {
+        "id": 1,
+        "contact_id": 1,
+        "title": "Pilot project",
+        "value": 1500.5,
+        "stage": "Lead",
+    }
+
+
+def test_list_deals_returns_all_in_creation_order():
+    ada = make_contact("Ada Lovelace")
+    grace = make_contact("Grace Hopper")
+    client.post("/api/deals", json={"contact_id": ada, "title": "Pilot", "value": 1500.5})
+    client.post("/api/deals", json={"contact_id": grace, "title": "Renewal", "stage": "Won"})
+    response = client.get("/api/deals")
+    assert response.status_code == 200
+    assert response.json() == [
+        {"id": 1, "contact_id": 1, "title": "Pilot", "value": 1500.5, "stage": "Lead"},
+        {"id": 2, "contact_id": 2, "title": "Renewal", "value": 0, "stage": "Won"},
+    ]
+
+
+def test_deal_for_unknown_contact_returns_404_and_nothing_is_stored():
+    response = client.post("/api/deals", json={"contact_id": 999, "title": "Ghost deal"})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Contact not found"}
+    assert client.get("/api/deals").json() == []
+
+
+@pytest.mark.parametrize(
+    "bad_field",
+    [{"stage": "Lost"}, {"title": "   "}, {"value": -1}],
+    ids=["unknown stage", "blank title", "negative value"],
+)
+def test_invalid_deal_is_rejected_and_nothing_is_stored(bad_field):
+    deal = {"contact_id": make_contact(), "title": "Pilot", **bad_field}
+    response = client.post("/api/deals", json=deal)
+    assert response.status_code == 422
+    assert client.get("/api/deals").json() == []
+
+
+def test_patch_changes_only_the_stage():
+    client.post("/api/deals", json={"contact_id": make_contact(), "title": "Pilot", "value": 1500.5})
+    response = client.patch("/api/deals/1", json={"stage": "Won"})
+    expected = {"id": 1, "contact_id": 1, "title": "Pilot", "value": 1500.5, "stage": "Won"}
+    assert response.status_code == 200
+    assert response.json() == expected
+    assert client.get("/api/deals").json() == [expected]
+
+
+def test_patch_with_unknown_stage_is_rejected_and_nothing_changes():
+    client.post("/api/deals", json={"contact_id": make_contact(), "title": "Pilot"})
+    response = client.patch("/api/deals/1", json={"stage": "Lost"})
+    assert response.status_code == 422
+    assert client.get("/api/deals").json()[0]["stage"] == "Lead"
+
+
+def test_patch_unknown_deal_returns_404():
+    response = client.patch("/api/deals/999", json={"stage": "Won"})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Deal not found"}
