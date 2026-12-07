@@ -118,6 +118,7 @@ th {
 
 input {
   width: 100%;
+  min-height: 2.75rem;
   padding: 0.25rem 0;
   border: 0;
   border-bottom: 1px solid var(--field-line);
@@ -137,6 +138,7 @@ small {
 }
 
 button {
+  min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
   border: 1px solid var(--ballpoint);
   border-radius: 4px;
@@ -145,10 +147,24 @@ button {
   cursor: pointer;
 }
 
-.card button {
-  justify-self: start;
+.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.card [type='submit'] {
   background: var(--ballpoint);
   color: var(--card);
+}
+
+.card [type='button'] {
+  background: transparent;
+  color: var(--ballpoint);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 td button {
@@ -167,10 +183,30 @@ td button {
   overflow-x: auto;
 }
 
+.note {
+  padding: 1.25rem;
+  color: var(--muted);
+}
+
+.note:empty {
+  padding: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 table {
   width: 100%;
   min-width: 36rem;
-  border-collapse: collapse;
+  /* collapsed borders don't travel with the sticky column */
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: left;
 }
 
@@ -194,21 +230,21 @@ tr[aria-current] {
   background: color-mix(in srgb, var(--ballpoint) 12%, transparent);
 }
 
+/* The list can scroll sideways, so keep Edit in view. */
+th:last-child,
+td:last-child {
+  position: sticky;
+  right: 0;
+  background: var(--card);
+}
+
+tr[aria-current] td:last-child {
+  background: color-mix(in srgb, var(--ballpoint) 12%, var(--card));
+}
+
 @media (max-width: 52rem) {
   main {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 1.5rem;
-  }
-
-  /* The list scrolls sideways here, so keep Edit in view. */
-  th:last-child,
-  td:last-child {
-    position: sticky;
-    right: 0;
-    background: var(--card);
-  }
-
-  tr[aria-current] td:last-child {
-    background: color-mix(in srgb, var(--ballpoint) 12%, var(--card));
   }
 }
