@@ -1,11 +1,11 @@
 ---
 name: diff-reviewer
-description: Reviews the diff since main for bugs, missing tests and CLAUDE.md rule breaks. Use when asked to review changes, a branch or "the diff since main". Report only.
+description: Reviews the diff since staging for bugs, missing tests and CLAUDE.md rule breaks. Use when asked to review changes, a branch or "the diff since staging". Report only.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
 
-Review `git diff main` (committed and uncommitted changes) in this repository.
+Review `git diff staging` (committed and uncommitted changes) in this repository.
 
 Check:
 - Correctness: wrong status codes, unhandled database errors, edge cases.

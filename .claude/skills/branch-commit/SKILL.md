@@ -25,7 +25,7 @@ Do not open or diff `.env` files (`.env.example` is fine) or anything in `secret
 - The repository has no commits yet. A branch created now would leave no base branch to merge into, so suggest making the first commit on the current branch.
 - A merge or rebase is in progress, or there are conflicts.
 - The changes cover unrelated concerns. Propose one commit per concern and let the user choose.
-- You are already on a branch other than `main`. Ask whether to commit here or branch from here, since a new branch would include this branch's commits.
+- You are already on a branch other than `staging`. Ask whether to commit here or branch from here, since a new branch would include this branch's commits.
 
 ## 3. Name the branch and write the message
 
