@@ -1,64 +1,37 @@
+/* An index card on a desk: the form is the card, the list stays quiet. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --desk: #e7ecef;
+  --card: #ffffff;
+  --ink: #182430;
+  --ballpoint: #1f4fbf;
+  --rule: #bfd3e6;
+  --margin: #b3302a;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--card));
+  --field-line: color-mix(in srgb, var(--ballpoint) 60%, var(--rule));
+  --serif: Charter, 'Iowan Old Style', 'Sitka Text', Cambria, serif;
+  --sans: 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  font: 100%/1.5 var(--sans);
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  color: var(--ink);
+  background: var(--desk);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --desk: #10171d;
+    --card: #1a242e;
+    --ink: #e6edf3;
+    --ballpoint: #8ab0ff;
+    --rule: #31475c;
+    --margin: #ff8a80;
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -66,46 +39,176 @@ body {
   margin: 0;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+main {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem 2rem;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding: 2.5rem 1.25rem;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+main > h1,
+main > [role='alert'] {
+  grid-column: 1 / -1;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
+
+h1,
+h2,
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+h1,
+h2,
+.name {
+  font-family: var(--serif);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+h1 {
+  font-size: 2.074rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+[role='alert'] {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--margin);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--margin);
+}
+
+.card,
+.list {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+/* The red header line of an index card. */
+.card h2 {
+  margin-inline: -1.25rem;
+  padding: 0 1.25rem 0.75rem;
+  border-bottom: 2px solid var(--margin);
+}
+
+.field {
+  display: grid;
+}
+
+label,
+th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+input {
+  width: 100%;
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--field-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+input[aria-invalid] {
+  border-bottom: 2px solid var(--margin);
+}
+
+small {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--margin);
+}
+
+button {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--ballpoint);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card button {
+  justify-self: start;
+  background: var(--ballpoint);
+  color: var(--card);
+}
+
+td button {
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  color: var(--ballpoint);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ballpoint);
+  outline-offset: 2px;
+}
+
+.list {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* The row whose card is pulled out. */
+tr[aria-current] {
+  background: color-mix(in srgb, var(--ballpoint) 12%, transparent);
+}
+
+@media (max-width: 52rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 1.5rem;
+  }
+
+  /* The list scrolls sideways here, so keep Edit in view. */
+  th:last-child,
+  td:last-child {
+    position: sticky;
+    right: 0;
+    background: var(--card);
+  }
+
+  tr[aria-current] td:last-child {
+    background: color-mix(in srgb, var(--ballpoint) 12%, var(--card));
+  }
 }
