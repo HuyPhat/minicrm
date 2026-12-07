@@ -123,3 +123,16 @@ test('saving an edit for a contact that no longer exists shows "Contact not foun
 
   expect((await screen.findByRole('alert')).textContent).toBe('Contact not found')
 })
+
+test('the form says whose contact is being edited', async () => {
+  vi.stubEnv('VITE_API_URL', 'http://localhost:8000')
+  const ada = { id: 1, name: 'Ada Lovelace', email: 'ada@example.com', company: 'Analytical Engines', phone: '555-0100' }
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify([ada]), { status: 200 })))
+  const user = userEvent.setup()
+  render(<Contacts />)
+
+  expect(screen.getByRole('heading', { name: 'New contact' })).toBeTruthy()
+  await user.click(await screen.findByRole('button', { name: 'Edit Ada Lovelace' }))
+
+  expect(screen.getByRole('heading', { name: 'Editing Ada Lovelace' })).toBeTruthy()
+})

@@ -35,61 +35,67 @@ export function Contacts() {
   }
 
   const field = (key: keyof ContactInput, label: string) => (
-    <p>
-      <label htmlFor={key}>{label}</label>{' '}
+    <p className="field">
+      <label htmlFor={key}>{label}</label>
       <input
         id={key}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        aria-invalid={fieldErrors[key] ? true : undefined}
         aria-describedby={fieldErrors[key] ? `${key}-error` : undefined}
       />
       {fieldErrors[key] && <small id={`${key}-error`}>{fieldErrors[key]}</small>}
     </p>
   )
 
+  const editing = contacts.find((c) => c.id === editingId)
+
   return (
     <>
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      <form className="card" onSubmit={submit} aria-labelledby="form-title">
+        <h2 id="form-title">{editing ? `Editing ${editing.name}` : 'New contact'}</h2>
         {field('name', 'Name')}
         {field('email', 'Email')}
         {field('company', 'Company')}
         {field('phone', 'Phone')}
         <button type="submit">{editingId === null ? 'Add' : 'Save'}</button>
       </form>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Company</th>
-            <th>Phone</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {contacts.map((c) => (
-            <tr key={c.id}>
-              <td>{c.name}</td>
-              <td>{c.email}</td>
-              <td>{c.company}</td>
-              <td>{c.phone}</td>
-              <td>
-                <button
-                  type="button"
-                  aria-label={`Edit ${c.name}`}
-                  onClick={() => {
-                    setEditingId(c.id)
-                    setForm({ name: c.name, email: c.email ?? '', company: c.company ?? '', phone: c.phone ?? '' })
-                  }}
-                >
-                  Edit
-                </button>
-              </td>
+      <div className="list">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Company</th>
+              <th>Phone</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {contacts.map((c) => (
+              <tr key={c.id} aria-current={c.id === editingId ? true : undefined}>
+                <td className="name">{c.name}</td>
+                <td>{c.email}</td>
+                <td>{c.company}</td>
+                <td>{c.phone}</td>
+                <td>
+                  <button
+                    type="button"
+                    aria-label={`Edit ${c.name}`}
+                    onClick={() => {
+                      setEditingId(c.id)
+                      setForm({ name: c.name, email: c.email ?? '', company: c.company ?? '', phone: c.phone ?? '' })
+                    }}
+                  >
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }
