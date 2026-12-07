@@ -47,10 +47,13 @@ export function Contacts() {
     </p>
   )
 
+  const editing = contacts.find((c) => c.id === editingId)
+
   return (
     <>
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-labelledby="form-title">
+        <h2 id="form-title">{editing ? `Editing ${editing.name}` : 'New contact'}</h2>
         {field('name', 'Name')}
         {field('email', 'Email')}
         {field('company', 'Company')}
