@@ -5,7 +5,7 @@ Owner: senior React/TypeScript engineer, new to deployment and backend ops.
 Goal: follow a 28-day plan to release this app to real users safely. Claude Code writes the app code and config files; I own the release side (review, run, verify, deploy, roll back, debug).
 
 ## Learning mode (most important)
-- Current day: 2 (update this line as I progress).
+- Current day: 3 (update this line as I progress).
 - Before writing any config or command, explain what it does in 2-3 lines.
 - For tasks marked "Task:", give hints first. Write the full solution only if I ask.
 - After each change, give me one command to verify it and say what a good result looks like.
